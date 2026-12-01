@@ -279,6 +279,16 @@ class HerculesModel:
 
         # Convert interpolated DataFrame to dictionary format
         for col in df_interpolated.columns:
+            if col in self.external_signals_all:
+                # If multiple external files are loaded, and there are overlapping columns,
+                # the columns from the last file overwrite values from earlier files.
+                # A warning is displayed.
+                self.logger.warning(
+                    f"Column `{col}` from file `{filename}` already exists in "
+                    f"`external_signals_all`. "
+                    f"The existing signal {col} will be overwritten by the signal "
+                    f"from file `{filename}`."
+                )
             self.external_signals_all[col] = df_interpolated[col].values
 
     def _initialize_hdf5_file(self):
